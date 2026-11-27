@@ -11,7 +11,7 @@
 %global debug_package %{nil}
 
 Name:		gradle
-Version:	9.9.2
+Version:	9.9.3
 Release:	1
 Summary:	The Gradle build tool
 License:	Apache 2.0
