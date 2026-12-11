@@ -11,7 +11,7 @@
 %global debug_package %{nil}
 
 Name:		gradle
-Version:	9.9.3
+Version:	9.9.4
 Release:	1
 Summary:	The Gradle build tool
 License:	Apache 2.0
@@ -135,10 +135,11 @@ BuildRequires:	jansi
 BuildRequires:	japicmp
 BuildRequires:	japicmp-gradle-plugin
 BuildRequires:	jatl
+# Bootstrap Gradle 8.11.1 cannot run on JDK 24 or newer.
 BuildRequires:	java-21-openjdk
 BuildRequires:	java-21-openjdk-devel
-BuildRequires:	java-27-openjdk
-BuildRequires:	java-27-openjdk-devel
+# javac for the Gradle 9 sources. This follows the distro JDK.
+BuildRequires:	jdk-current
 BuildRequires:	java-caffeine
 BuildRequires:	java-cup
 BuildRequires:	java-cup-runtime
@@ -324,7 +325,7 @@ BuildRequires:	zero-allocation-hashing
 BuildRequires:	zinc
 BuildRequires:	zinc-persist-core
 Requires:	javapackages-tools
-Requires:	java-devel
+Requires:	jdk-current
 # The distribution jars embed these libraries and dlopen them.
 Requires:	libncursesw.so.6()(64bit)
 Requires:	libstdc++.so.6()(64bit)
@@ -344,13 +345,19 @@ continuous integration servers including Eclipse, IntelliJ, and Jenkins.
 
 %prep
 %autosetup -p1
+# 9.9.4 strictly pins Guava 33.7.2-jre. Cooker ships 33.8.0-jre, which
+# 9.9.3 already resolved to, so the strict pin has to name that jar.
+sed -i 's/33\.7\.2-jre/33.8.0-jre/g' \
+	gradle/dependency-management/distribution.versions.toml \
+	gradle/dependency-management/build.versions.toml
 tar -C %{_builddir} -xf %{SOURCE1}
 
 %build
 python %{_builddir}/gradle-bootstrap-tools/prepare-bootstrap.py \
 	--project %{_builddir}/%{name}-%{version} \
 	--tools %{_builddir}/gradle-bootstrap-tools \
-	--work %{_builddir}/gradle-work
+	--work %{_builddir}/gradle-work \
+	--java27 %{_jvmdir}/java-openjdk
 bash %{_builddir}/gradle-work/run.sh
 
 %install
