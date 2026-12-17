@@ -12,7 +12,7 @@
 
 Name:		gradle
 Version:	9.9.4
-Release:	1
+Release:	2
 Summary:	The Gradle build tool
 License:	Apache 2.0
 URL:		https://gradle.org/
